@@ -18,8 +18,24 @@ async function ensurePuter() {
 btnAuth.addEventListener('click', async () => {
   try {
     const Puter = await ensurePuter();
-    // Request optional scopes if needed in the future
-    await Puter.auth.request();
+    // Try lightweight auth first
+    if (Puter?.auth?.request) {
+      await Puter.auth.request({ scopes: ['ai:*'] }).catch(() => {});
+    }
+    // If not connected, try interactive sign-in (popup preferred)
+    let connected = false;
+    try {
+      if (Puter?.auth?.getUser) {
+        const user = await Puter.auth.getUser();
+        connected = !!user;
+      }
+    } catch {}
+    if (!connected && Puter?.auth?.signIn) {
+      await Puter.auth.signIn({ preferPopup: true }).catch(async () => {
+        // fallback to redirect if popup blocked
+        if (Puter?.auth?.signIn) await Puter.auth.signIn({ preferPopup: false });
+      });
+    }
     isConnected = true;
     authStatus.textContent = 'Connected';
     toast('Connected to Puter');
