@@ -8,85 +8,102 @@
   <script src="https://js.puter.com/v2/"></script>
 </head>
 <body>
-  <header class="app-header">
-    <h1>AI Playground • Puter.js v2</h1>
-    <div class="header-actions">
-      <button id="btn-auth" class="btn">Connect Puter</button>
-      <span id="auth-status" class="muted">Not connected</span>
-    </div>
-  </header>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">Puter AI</div>
+      <button id="btn-new-chat" class="btn btn-ghost">+ New chat</button>
+      <div class="spacer"></div>
+      <button id="btn-auth" class="btn w-full">Connect Puter</button>
+      <div id="auth-status" class="muted small">Not connected</div>
+    </aside>
 
-  <main class="container">
-    <nav class="tabs">
-      <button class="tab active" data-tab="chat">Chat</button>
-      <button class="tab" data-tab="image">Image</button>
-      <button class="tab" data-tab="tts">TTS</button>
-      <button class="tab" data-tab="stt">STT</button>
-      <button class="tab" data-tab="embed">Embeddings</button>
-    </nav>
-
-    <section id="tab-chat" class="tab-panel active">
+    <section class="chat">
+      <header class="chat-header">
+        <div class="title">Assistant</div>
+        <div class="actions">
+          <select id="chat-model" class="select">
+            <option value="gpt-4o">gpt-4o</option>
+            <option value="gpt-4o-mini" selected>gpt-4o-mini</option>
+            <option value="llama-3.1-70b">llama-3.1-70b</option>
+          </select>
+          <button id="btn-tools" class="btn btn-secondary">Tools</button>
+        </div>
+      </header>
       <div id="chat-log" class="chat-log"></div>
-      <form id="chat-form" class="chat-input">
-        <input id="chat-text" type="text" placeholder="Ask anything..." autocomplete="off" />
-        <select id="chat-model">
-          <option value="gpt-4o">gpt-4o</option>
-          <option value="gpt-4o-mini" selected>gpt-4o-mini</option>
-          <option value="llama-3.1-70b">llama-3.1-70b</option>
-        </select>
+      <form id="chat-form" class="composer" autocomplete="off">
+        <textarea id="chat-text" rows="1" placeholder="Message Puter..." spellcheck="true"></textarea>
         <button type="submit" class="btn">Send</button>
       </form>
     </section>
 
-    <section id="tab-image" class="tab-panel">
-      <form id="image-form" class="form">
-        <input id="image-prompt" type="text" placeholder="Describe an image..." />
-        <select id="image-model">
-          <option value="gpt-image-1">gpt-image-1</option>
-          <option value="sdxl" selected>sdxl</option>
-        </select>
-        <button class="btn" type="submit">Generate</button>
-      </form>
-      <div id="image-result" class="image-result"></div>
-    </section>
-
-    <section id="tab-tts" class="tab-panel">
-      <form id="tts-form" class="form">
-        <input id="tts-text" type="text" placeholder="Text to speak..." />
-        <select id="tts-voice">
-          <option value="alloy" selected>alloy</option>
-          <option value="verse">verse</option>
-        </select>
-        <button class="btn" type="submit">Speak</button>
-      </form>
-      <audio id="tts-audio" controls></audio>
-    </section>
-
-    <section id="tab-stt" class="tab-panel">
-      <div class="stt-controls">
-        <button id="stt-start" class="btn">Start Recording</button>
-        <button id="stt-stop" class="btn btn-secondary" disabled>Stop</button>
+    <aside id="tools" class="tools hidden">
+      <div class="tools-header">
+        <div class="title">Tools</div>
+        <button id="btn-close-tools" class="icon-btn" aria-label="Close">✕</button>
       </div>
-      <textarea id="stt-output" rows="6" placeholder="Transcription will appear here..."></textarea>
-    </section>
 
-    <section id="tab-embed" class="tab-panel">
-      <form id="embed-form" class="form">
-        <textarea id="embed-text" rows="4" placeholder="Text to embed..."></textarea>
-        <select id="embed-model">
-          <option value="text-embedding-3-large" selected>text-embedding-3-large</option>
-          <option value="text-embedding-3-small">text-embedding-3-small</option>
-        </select>
-        <button class="btn" type="submit">Generate Embedding</button>
-      </form>
-      <pre id="embed-output" class="code"></pre>
-    </section>
-  </main>
+      <div class="tool">
+        <div class="tool-title">Image</div>
+        <form id="image-form" class="tool-form">
+          <input id="image-prompt" type="text" placeholder="Describe an image..." />
+          <div class="row">
+            <select id="image-model">
+              <option value="gpt-image-1">gpt-image-1</option>
+              <option value="sdxl" selected>sdxl</option>
+            </select>
+            <button class="btn" type="submit">Generate</button>
+          </div>
+        </form>
+        <div id="image-result" class="image-result"></div>
+      </div>
+
+      <div class="tool">
+        <div class="tool-title">Text → Speech</div>
+        <form id="tts-form" class="tool-form">
+          <input id="tts-text" type="text" placeholder="Text to speak..." />
+          <div class="row">
+            <select id="tts-voice">
+              <option value="alloy" selected>alloy</option>
+              <option value="verse">verse</option>
+            </select>
+            <button class="btn" type="submit">Speak</button>
+          </div>
+        </form>
+        <audio id="tts-audio" controls></audio>
+      </div>
+
+      <div class="tool">
+        <div class="tool-title">Speech → Text</div>
+        <div class="row">
+          <button id="stt-start" class="btn">Start</button>
+          <button id="stt-stop" class="btn btn-secondary" disabled>Stop</button>
+        </div>
+        <textarea id="stt-output" rows="4" placeholder="Transcription will appear here..."></textarea>
+      </div>
+
+      <div class="tool">
+        <div class="tool-title">Embeddings</div>
+        <form id="embed-form" class="tool-form">
+          <textarea id="embed-text" rows="3" placeholder="Text to embed..."></textarea>
+          <div class="row">
+            <select id="embed-model">
+              <option value="text-embedding-3-large" selected>text-embedding-3-large</option>
+              <option value="text-embedding-3-small">text-embedding-3-small</option>
+            </select>
+            <button class="btn" type="submit">Generate</button>
+          </div>
+        </form>
+        <pre id="embed-output" class="code"></pre>
+      </div>
+    </aside>
+  </div>
 
   <footer class="footer">
     <span class="muted">Deploy-ready on Vercel. Uses <code>https://js.puter.com/v2/</code>.</span>
     <a href="https://puter.com" target="_blank" rel="noreferrer">Puter</a>
   </footer>
+
+  <div id="toast" class="toast hidden"></div>
 
   <script src="/app.js"></script>
 </body>

@@ -1,12 +1,9 @@
-// Tabs
-const tabs = document.querySelectorAll('.tab');
-const panels = document.querySelectorAll('.tab-panel');
-tabs.forEach(btn => btn.addEventListener('click', () => {
-  tabs.forEach(b => b.classList.remove('active'));
-  panels.forEach(p => p.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
-}));
+// Tools drawer
+const tools = document.getElementById('tools');
+const btnTools = document.getElementById('btn-tools');
+const btnCloseTools = document.getElementById('btn-close-tools');
+if (btnTools) btnTools.addEventListener('click', () => tools.classList.toggle('hidden'));
+if (btnCloseTools) btnCloseTools.addEventListener('click', () => tools.classList.add('hidden'));
 
 // Puter auth/connect
 const btnAuth = document.getElementById('btn-auth');
@@ -25,9 +22,11 @@ btnAuth.addEventListener('click', async () => {
     await Puter.auth.request();
     isConnected = true;
     authStatus.textContent = 'Connected';
+    toast('Connected to Puter');
   } catch (err) {
     console.error(err);
     authStatus.textContent = 'Failed to connect';
+    toast('Connection failed', true);
   }
 });
 
@@ -71,6 +70,15 @@ chatForm.addEventListener('submit', async (e) => {
   } catch (err) {
     console.error(err);
     addMsg('assistant', `Error: ${err.message}`);
+    toast('Chat error: ' + err.message, true);
+  }
+});
+
+// Enter to send, Shift+Enter for newline
+chatText.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    chatForm.requestSubmit();
   }
 });
 
@@ -106,6 +114,7 @@ imageForm.addEventListener('submit', async (e) => {
   } catch (err) {
     console.error(err);
     imageResult.innerHTML = `<span class="muted">Error: ${err.message}</span>`;
+    toast('Image error: ' + err.message, true);
   }
 });
 
@@ -133,7 +142,7 @@ ttsForm.addEventListener('submit', async (e) => {
     ttsAudio.play();
   } catch (err) {
     console.error(err);
-    alert('TTS error: ' + err.message);
+    toast('TTS error: ' + err.message, true);
   }
 });
 
@@ -169,9 +178,10 @@ sttStart.addEventListener('click', async () => {
     mediaRecorder.start();
     sttStart.disabled = true;
     sttStop.disabled = false;
+    toast('Recording…');
   } catch (err) {
     console.error(err);
-    alert('Mic error: ' + err.message);
+    toast('Mic error: ' + err.message, true);
   }
 });
 
@@ -181,6 +191,7 @@ sttStop.addEventListener('click', () => {
   }
   sttStart.disabled = false;
   sttStop.disabled = true;
+  toast('Stopped recording');
 });
 
 // Embeddings
@@ -205,7 +216,19 @@ embedForm.addEventListener('submit', async (e) => {
   } catch (err) {
     console.error(err);
     embedOutput.textContent = 'Error: ' + err.message;
+    toast('Embedding error: ' + err.message, true);
   }
 });
+
+// Toast helpers
+const toastEl = document.getElementById('toast');
+function toast(message, isError = false) {
+  if (!toastEl) return;
+  toastEl.textContent = message;
+  toastEl.classList.remove('hidden');
+  toastEl.style.borderColor = isError ? '#b91c1c' : 'var(--border)';
+  clearTimeout(toastEl._timer);
+  toastEl._timer = setTimeout(() => toastEl.classList.add('hidden'), 2200);
+}
 
 
